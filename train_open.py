@@ -37,7 +37,7 @@ ARCH  = "resnet"                # resnet | ascad | mobilenet | efficientnet
 SEEDS = list(range(10))
 
 BATCH     = 128
-LR        = 1e-3                # MBConv-based backbones may need 3e-4
+LR        = 1e-3                # shared by all four backbones on this dataset
 EPOCHS    = 100
 PATIENCE  = 15
 MIN_DELTA = 0.3                 # percentage points

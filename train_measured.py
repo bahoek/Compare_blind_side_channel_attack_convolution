@@ -51,7 +51,17 @@ NUM_TARGETS = 78
 SEEDS       = list(range(10))
 
 BATCH     = 128
-LR        = 3e-3                # MBConv-based backbones may need 3e-4
+
+# Learning rate actually used for the reported results.
+#   ResNet-18 and Modified ASCAD converge at the shared rate below.
+#   MobileNet V2 showed no learning in any seed at that rate, so it uses a
+#   lower one; this is the only per-architecture deviation and it is the
+#   setting favorable to MobileNet V2.
+#   EfficientNet-B0 was swept over 1e-4, 3e-4, 1e-3 and 3e-3 and did not
+#   converge at any of them; set LR_BY_ARCH["efficientnet"] to reproduce a
+#   single point of that sweep.
+LR         = 1e-3               # ResNet-18, Modified ASCAD
+LR_BY_ARCH = {"mobilenet": 3e-4}
 EPOCHS    = 100
 PATIENCE  = 15
 MIN_DELTA = 0.3                 # percentage points
@@ -98,7 +108,8 @@ def run_seed(seed, train_set, val_set, device):
     model.init_bias(train_set.labels_numpy())
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    lr = LR_BY_ARCH.get(ARCH, LR)
+    optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=WEIGHT_DECAY)
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS, eta_min=1e-6)
     scaler = torch.amp.GradScaler("cuda") if device.type == "cuda" else None
 
@@ -173,6 +184,8 @@ def main():
 
     baseline = val_set.majority_class_accuracy()
     print(f"device {device} | arch {ARCH} | {NUM_CLASSES} classes | seeds {SEEDS}")
+    print(f"lr {LR_BY_ARCH.get(ARCH, LR):g} | batch {BATCH} | wd {WEIGHT_DECAY:g} "
+          f"| AdamW + cosine to 1e-6 | grad-clip {GRAD_CLIP}")
     print(f"train: {train_set.summary()}")
     print(f"val  : {val_set.summary()}")
     print(f"majority-class baseline {baseline.mean():.2f}% | "
