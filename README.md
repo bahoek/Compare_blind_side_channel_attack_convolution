@@ -1,6 +1,6 @@
 # Blind Side-Channel Analysis of Software-based CRYSTALS-Kyber
 
-Code for the paper **"Benchmarking Modern Deep Learning Architectures for Trace-Only Blind Profiling of Software-based Kyber"** (submitted to IEEE Embedded Systems Letters).
+Code for the paper **"Benchmarking Modern Deep Learning Architectures for Trace-Only Blind Profiling in Side-Channel Analysis of Software-based Kyber"** (submitted to IEEE Embedded Systems Letters).
 
 This repository contains the four benchmarked 1D-CNN architectures, the training scripts, and the evaluation scripts used in the paper.
 
