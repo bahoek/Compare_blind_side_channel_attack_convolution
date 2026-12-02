@@ -1,6 +1,6 @@
 # Blind Side-Channel Analysis of Software-based CRYSTALS-Kyber
 
-Code for the paper **"Benchmarking Modern Deep Learning Architectures for Blind Side-Channel Attacks on Software-based Kyber"** (submitted to IEEE Embedded Systems Letters).
+Code for the paper **"Benchmarking Modern Deep Learning Architectures for Trace-Only Blind Profiling of Software-based Kyber"** (submitted to IEEE Embedded Systems Letters).
 
 This repository contains the four benchmarked 1D-CNN architectures, the training scripts, and the evaluation scripts used in the paper.
 
@@ -24,7 +24,7 @@ All results in the paper use 10 random seeds per configuration, except the non-c
 
 The classification target is the 17-class Hamming weight (HW 0-16) of the accumulated BaseMul output. The local dataset profiles 78 coefficients concurrently; the open dataset profiles 2.
 
-Training configuration (Table I of the paper): Adam, lr 1e-4, batch 32, 100 epochs, patience 15, early stopping at 0.5% improvement, hard stop at 95% validation accuracy. Two documented exceptions apply on the local dataset: MobileNet V2 uses learning rate 1e-3 and batch size 128, and EfficientNet-B0 was swept over four learning rates (1e-4 to 3e-3).
+Training configuration (Table I of the paper): AdamW (beta1 0.9, beta2 0.999), learning rate 1e-3 with cosine annealing to 1e-6, weight decay 3e-3 (local) / 1e-4 (open), batch size 128, gradient-norm clipping 5.0, automatic mixed precision, up to 100 epochs, and early stopping after 15 epochs without a validation-accuracy gain of more than 0.3 percentage points. Two documented exceptions apply on the local dataset: MobileNet V2 uses learning rate 3e-4, since it showed no learning in any seed at 1e-3, and EfficientNet-B0 was swept over 1e-4, 3e-4, 1e-3 and 3e-3 without converging at any of them. These values are set at the top of `train_measured.py` and `train_open.py`.
 
 ---
 
